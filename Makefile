@@ -1,4 +1,4 @@
-.PHONY: build test clean
+.PHONY: build test clean start
 
 build:
 	npx tsc
@@ -8,3 +8,6 @@ test:
 
 clean:
 	rm -rf dist
+
+start:
+	npm start
