@@ -1,4 +1,4 @@
-.PHONY: build test clean start
+.PHONY: build test clean start dev
 
 build:
 	npx tsc
@@ -11,3 +11,6 @@ clean:
 
 start:
 	npm start
+
+dev: build
+	NODE_ENV=development DEBUG=express:* node --watch dist/main.js
