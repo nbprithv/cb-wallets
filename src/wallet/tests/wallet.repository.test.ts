@@ -3,13 +3,11 @@ import { WalletRepository } from "../wallet.repository.js";
 import type { Wallet } from "../wallet.entity.js";
 
 const ALICE: Wallet = {
-  email: "alice@example.com",
   name: "AliceWallet",
   address: "0xABCDEF1234567890",
 };
 
 const BOB: Wallet = {
-  email: "bob@example.com",
   name: "BobWallet",
   address: "0x0987654321FEDCBA",
 };
@@ -31,38 +29,56 @@ describe("WalletRepository", () => {
       expect(result).toEqual(ALICE);
     });
 
-    it("throws when saving a duplicate email", () => {
+    it("throws when saving a duplicate name", () => {
       repo.save(ALICE);
       expect(() =>
-        repo.save({ ...ALICE, name: "OtherName", address: "0xOther" })
+        repo.save({ ...ALICE, address: "0xOther" })
       ).toThrow();
     });
   });
 
-  describe("findByEmail", () => {
-    it("returns the wallet for a known email", () => {
-      repo.save(ALICE);
-      expect(repo.findByEmail(ALICE.email)).toEqual(ALICE);
+  describe("findAll", () => {
+    it("returns an empty array when no wallets exist", () => {
+      expect(repo.findAll()).toEqual([]);
     });
 
-    it("returns undefined for an unknown email", () => {
-      expect(repo.findByEmail("nobody@example.com")).toBeUndefined();
-    });
-
-    it("returns only the wallet matching the given email", () => {
+    it("returns all saved wallets", () => {
       repo.save(ALICE);
       repo.save(BOB);
-      expect(repo.findByEmail(BOB.email)).toEqual(BOB);
+      expect(repo.findAll()).toEqual(expect.arrayContaining([ALICE, BOB]));
+      expect(repo.findAll()).toHaveLength(2);
+    });
+
+    it("returns a single wallet when only one exists", () => {
+      repo.save(ALICE);
+      expect(repo.findAll()).toEqual([ALICE]);
+    });
+  });
+
+  describe("findByName", () => {
+    it("returns the wallet for a known name", () => {
+      repo.save(ALICE);
+      expect(repo.findByName(ALICE.name)).toEqual(ALICE);
+    });
+
+    it("returns undefined for an unknown name", () => {
+      expect(repo.findByName("UnknownWallet")).toBeUndefined();
+    });
+
+    it("returns only the wallet matching the given name", () => {
+      repo.save(ALICE);
+      repo.save(BOB);
+      expect(repo.findByName(BOB.name)).toEqual(BOB);
     });
 
     it("preserves the original wallet when a duplicate save is attempted", () => {
       repo.save(ALICE);
       try {
-        repo.save({ ...ALICE, name: "Impostor", address: "0xEvil" });
+        repo.save({ ...ALICE, address: "0xEvil" });
       } catch {
         // expected
       }
-      expect(repo.findByEmail(ALICE.email)).toEqual(ALICE);
+      expect(repo.findByName(ALICE.name)).toEqual(ALICE);
     });
   });
 });

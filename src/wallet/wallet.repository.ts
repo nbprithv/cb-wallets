@@ -2,32 +2,35 @@ import { DatabaseSync } from "node:sqlite";
 import { Wallet } from "./wallet.entity.js";
 
 export class WalletRepository {
-  private db: DatabaseSync;
+  readonly db: DatabaseSync;
 
   constructor(dbPath: string = "wallets.db") {
     this.db = new DatabaseSync(dbPath);
+    this.db.exec(`PRAGMA foreign_keys = ON`);
     this.db.exec(`
       CREATE TABLE IF NOT EXISTS wallets (
-        email   TEXT PRIMARY KEY,
-        name    TEXT NOT NULL,
+        name    TEXT PRIMARY KEY,
         address TEXT NOT NULL
       )
     `);
   }
 
-  findByEmail(email: string): Wallet | undefined {
-    const stmt = this.db.prepare(
-      "SELECT email, name, address FROM wallets WHERE email = :email"
-    );
-    return stmt.get({ email }) as Wallet | undefined;
+  findAll(): Wallet[] {
+    return this.db
+      .prepare("SELECT name, address FROM wallets")
+      .all() as unknown as Wallet[];
+  }
+
+  findByName(name: string): Wallet | undefined {
+    return this.db
+      .prepare("SELECT name, address FROM wallets WHERE name = :name")
+      .get({ name }) as Wallet | undefined;
   }
 
   save(wallet: Wallet): Wallet {
     this.db
-      .prepare(
-        "INSERT INTO wallets (email, name, address) VALUES (:email, :name, :address)"
-      )
-      .run({ email: wallet.email, name: wallet.name, address: wallet.address });
+      .prepare("INSERT INTO wallets (name, address) VALUES (:name, :address)")
+      .run({ name: wallet.name, address: wallet.address });
     return wallet;
   }
 

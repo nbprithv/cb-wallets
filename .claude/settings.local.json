@@ -7,7 +7,9 @@
       "Bash(node --version && which node && make test 2>&1 | head -3)",
       "Bash(make --version && /usr/bin/env node --version 2>&1)",
       "Bash(make -f - <<'EOF'\ndebug:\n\tnode --version\n\twhich node\nEOF)",
-      "Bash(npm uninstall:*)"
+      "Bash(npm uninstall:*)",
+      "Bash(node:*)",
+      "Bash(find:*)"
     ]
   }
 }

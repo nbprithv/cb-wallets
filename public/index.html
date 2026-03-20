@@ -142,6 +142,183 @@
 
     .badge.created { background: #dcfce7; color: #166534; }
     .badge.existing { background: #dbeafe; color: #1e40af; }
+
+    .wallet-list {
+      width: 100%;
+      max-width: 860px;
+      margin-top: 32px;
+    }
+
+    .wallet-list-header {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 14px;
+    }
+
+    .wallet-list-header h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #555;
+    }
+
+    .wallet-list-header button {
+      width: auto;
+      padding: 6px 14px;
+      font-size: .85rem;
+    }
+
+    .wallet-table-wrap {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 12px rgba(0,0,0,.08);
+      overflow: hidden;
+    }
+
+    .wallet-table-wrap table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: .9rem;
+    }
+
+    .wallet-table-wrap th {
+      background: #f8fafc;
+      text-align: left;
+      padding: 10px 16px;
+      font-weight: 600;
+      color: #374151;
+      border-bottom: 1px solid #e5e7eb;
+    }
+
+    .wallet-table-wrap td {
+      padding: 10px 16px;
+      border-bottom: 1px solid #f3f4f6;
+      color: #1f2937;
+      word-break: break-all;
+    }
+
+    .wallet-table-wrap tr:last-child td { border-bottom: none; }
+
+    .wallet-table-wrap tr:hover td { background: #f9fafb; }
+
+    .wallet-table-wrap td.balance-loading,
+    .wallet-table-wrap td.balance-empty,
+    .wallet-table-wrap td.balance-error,
+    .wallet-table-wrap td:has(.balance-pill) { word-break: normal; }
+
+    .empty-state {
+      padding: 28px;
+      text-align: center;
+      color: #9ca3af;
+      font-size: .9rem;
+    }
+
+    .send-link {
+      color: #4f6ef7;
+      font-weight: 600;
+      font-size: .85rem;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .send-link:hover { text-decoration: underline; }
+
+    .modal-overlay {
+      position: fixed;
+      inset: 0;
+      background: rgba(0,0,0,.45);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+
+    .modal {
+      background: #fff;
+      border-radius: 12px;
+      box-shadow: 0 8px 32px rgba(0,0,0,.2);
+      padding: 32px;
+      width: 100%;
+      max-width: 420px;
+    }
+
+    .modal h2 {
+      font-size: 1rem;
+      font-weight: 600;
+      text-transform: uppercase;
+      letter-spacing: .08em;
+      color: #555;
+      margin-bottom: 20px;
+    }
+
+    .modal-actions {
+      display: flex;
+      gap: 10px;
+      margin-top: 4px;
+    }
+
+    .modal-actions button:last-child {
+      background: #e5e7eb;
+      color: #374151;
+    }
+
+    .modal-actions button:last-child:hover { background: #d1d5db; }
+
+    .confirm-icon {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: #dcfce7;
+      color: #16a34a;
+      font-size: 1.6rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 16px;
+    }
+
+    .confirm-title {
+      text-align: center;
+      font-size: 1.05rem;
+      font-weight: 700;
+      color: #111827;
+      margin-bottom: 20px;
+    }
+
+    .confirm-table { width: 100%; border-collapse: collapse; font-size: .88rem; margin-bottom: 20px; }
+    .confirm-table td { padding: 7px 0; vertical-align: top; border-bottom: 1px solid #f3f4f6; }
+    .confirm-table tr:last-child td { border-bottom: none; }
+    .confirm-table td:first-child { color: #6b7280; width: 90px; font-weight: 500; }
+    .confirm-table td:last-child { color: #111827; word-break: break-all; font-family: monospace; }
+    .confirm-table td.no-mono { font-family: inherit; }
+
+    .balance-pill {
+      display: inline-flex;
+      align-items: baseline;
+      gap: 4px;
+      padding: 3px 10px;
+      border-radius: 999px;
+      font-size: .78rem;
+      font-weight: 500;
+      margin: 2px 4px 2px 0;
+      background: #f3f4f6;
+      color: #374151;
+    }
+
+    .balance-pill .bal-sym {
+      font-weight: 700;
+      font-size: .72rem;
+      letter-spacing: .03em;
+    }
+
+    .balance-pill.eth  { background: #ede9fe; color: #5b21b6; }
+    .balance-pill.usdc { background: #dbeafe; color: #1d4ed8; }
+
+    .balance-loading { color: #9ca3af; font-style: italic; font-size: .85rem; }
+    .balance-empty   { color: #9ca3af; font-size: .85rem; }
+    .balance-error   { color: #ef4444; font-size: .85rem; }
   </style>
 </head>
 <body>
@@ -154,9 +331,6 @@
       <label for="create-name">Name</label>
       <input id="create-name" type="text" placeholder="Alice" />
 
-      <label for="create-email">Email</label>
-      <input id="create-email" type="email" placeholder="alice@example.com" />
-
       <button id="create-btn" onclick="createWallet()">Submit</button>
 
       <div id="create-result" class="result"></div>
@@ -165,8 +339,8 @@
     <!-- Look Up Wallet -->
     <div class="card">
       <h2>Look Up Wallet</h2>
-      <label for="lookup-email">Email</label>
-      <input id="lookup-email" type="email" placeholder="alice@example.com" />
+      <label for="lookup-name">Name</label>
+      <input id="lookup-name" type="text" placeholder="Alice" />
 
       <button id="lookup-btn" onclick="lookupWallet()">Look Up</button>
 
@@ -174,18 +348,77 @@
     </div>
   </div>
 
+  <!-- All Wallets -->
+  <div class="wallet-list">
+    <div class="wallet-list-header">
+      <h2>All Wallets</h2>
+      <button onclick="loadWallets()">Refresh</button>
+    </div>
+    <div class="wallet-table-wrap">
+      <div id="wallet-list-body"><div class="empty-state">Loading...</div></div>
+    </div>
+  </div>
+
+  <!-- Send Funds Modal -->
+  <div id="send-modal" class="modal-overlay" style="display:none" onclick="handleOverlayClick(event)">
+    <div class="modal">
+
+      <!-- Form panel -->
+      <div id="modal-form">
+        <h2>Send Funds</h2>
+
+        <label for="modal-sender">From</label>
+        <input id="modal-sender" type="text" readonly />
+
+        <label for="modal-receiver">To (wallet name)</label>
+        <input id="modal-receiver" type="text" placeholder="BobWallet" />
+
+        <label for="modal-amount">Amount</label>
+        <input id="modal-amount" type="number" step="any" min="0" placeholder="0.00001" />
+
+        <label for="modal-currency">Currency</label>
+        <select id="modal-currency" style="width:100%;padding:9px 12px;border:1px solid #d1d5db;border-radius:8px;font-size:.95rem;margin-bottom:14px;outline:none;">
+          <option value="eth">ETH</option>
+          <option value="usdc">USDC</option>
+        </select>
+
+        <div id="modal-result" class="result"></div>
+
+        <div class="modal-actions">
+          <button id="modal-send-btn" onclick="sendFunds()">Send</button>
+          <button onclick="closeSendModal()">Cancel</button>
+        </div>
+      </div>
+
+      <!-- Confirmation panel (shown after successful send) -->
+      <div id="modal-confirmation" style="display:none">
+        <div class="confirm-icon">✓</div>
+        <div class="confirm-title">Transaction Sent</div>
+        <table class="confirm-table">
+          <tr><td class="no-mono">From</td><td id="conf-sender" class="no-mono"></td></tr>
+          <tr><td class="no-mono">To</td><td id="conf-receiver" class="no-mono"></td></tr>
+          <tr><td class="no-mono">Amount</td><td id="conf-amount" class="no-mono"></td></tr>
+          <tr><td class="no-mono">Tx Hash</td><td id="conf-hash"></td></tr>
+        </table>
+        <div class="modal-actions">
+          <button onclick="closeSendModal()">Done</button>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
   <script>
     async function createWallet() {
       const name = document.getElementById('create-name').value.trim();
-      const email = document.getElementById('create-email').value.trim();
       const resultEl = document.getElementById('create-result');
       const btn = document.getElementById('create-btn');
 
       resultEl.className = 'result';
       resultEl.innerHTML = '';
 
-      if (!name || !email) {
-        showResult(resultEl, 'error', null, 'Name and email are required.');
+      if (!name) {
+        showResult(resultEl, 'error', null, 'Name is required.');
         return;
       }
 
@@ -194,7 +427,7 @@
         const res = await fetch('/v1/wallets', {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ name, email }),
+          body: JSON.stringify({ name }),
         });
         const data = await res.json();
         if (!res.ok) {
@@ -211,21 +444,21 @@
     }
 
     async function lookupWallet() {
-      const email = document.getElementById('lookup-email').value.trim();
+      const name = document.getElementById('lookup-name').value.trim();
       const resultEl = document.getElementById('lookup-result');
       const btn = document.getElementById('lookup-btn');
 
       resultEl.className = 'result';
       resultEl.innerHTML = '';
 
-      if (!email) {
-        showResult(resultEl, 'error', null, 'Email is required.');
+      if (!name) {
+        showResult(resultEl, 'error', null, 'Name is required.');
         return;
       }
 
       btn.disabled = true;
       try {
-        const res = await fetch('/v1/wallets/' + encodeURIComponent(email));
+        const res = await fetch('/v1/wallets/' + encodeURIComponent(name));
         const data = await res.json();
         if (!res.ok) {
           showResult(resultEl, 'error', null, data.error || 'Request failed.');
@@ -251,9 +484,137 @@
       el.innerHTML = badge + `
         <table>
           <tr><td>Name</td><td>${esc(wallet.name)}</td></tr>
-          <tr><td>Email</td><td>${esc(wallet.email)}</td></tr>
           <tr><td>Address</td><td>${esc(wallet.address)}</td></tr>
         </table>`;
+    }
+
+    async function loadWallets() {
+      const body = document.getElementById('wallet-list-body');
+      try {
+        const res = await fetch('/v1/wallets');
+        const wallets = await res.json();
+        if (!res.ok) {
+          body.innerHTML = `<div class="empty-state">${esc(wallets.error || 'Failed to load wallets.')}</div>`;
+          return;
+        }
+        if (wallets.length === 0) {
+          body.innerHTML = '<div class="empty-state">No wallets yet.</div>';
+          return;
+        }
+        body.innerHTML = `
+          <table>
+            <thead><tr><th>Name</th><th>Address</th><th>Balances</th><th></th></tr></thead>
+            <tbody>${wallets.map((w, i) => `
+              <tr>
+                <td>${esc(w.name)}</td>
+                <td>${esc(w.address)}</td>
+                <td id="balance-${i}" class="balance-loading">Loading…</td>
+                <td><a href="#" class="send-link" onclick="openSendModal('${esc(w.name)}'); return false;">Send</a></td>
+              </tr>`).join('')}
+            </tbody>
+          </table>`;
+        wallets.forEach((w, i) => loadBalance(w.name, i));
+      } catch (e) {
+        body.innerHTML = `<div class="empty-state">Network error: ${esc(e.message)}</div>`;
+      }
+    }
+
+    // Refresh the list after a wallet is created
+    const _createWallet = createWallet;
+    createWallet = async function() {
+      await _createWallet();
+      loadWallets();
+    };
+
+    loadWallets();
+
+    async function loadBalance(name, index) {
+      const cell = document.getElementById('balance-' + index);
+      if (!cell) return;
+      try {
+        const res = await fetch('/v1/wallets/' + encodeURIComponent(name) + '/balances');
+        const balances = await res.json();
+        if (!res.ok || !Array.isArray(balances) || balances.length === 0) {
+          cell.className = 'balance-empty';
+          cell.textContent = '—';
+        } else {
+          cell.className = '';
+          cell.innerHTML = balances.map(b => {
+            const sym = (b.symbol ?? '').toLowerCase();
+            const cls = sym === 'eth' ? 'eth' : sym === 'usdc' ? 'usdc' : '';
+            return `<span class="balance-pill ${cls}"><span class="bal-sym">${esc(b.symbol)}</span>${esc(b.amount)}</span>`;
+          }).join('');
+        }
+      } catch {
+        cell.className = 'balance-error';
+        cell.textContent = 'Error';
+      }
+    }
+
+    function openSendModal(senderName) {
+      document.getElementById('modal-sender').value = senderName;
+      document.getElementById('modal-receiver').value = '';
+      document.getElementById('modal-amount').value = '';
+      document.getElementById('modal-currency').value = 'eth';
+      document.getElementById('modal-result').className = 'result';
+      document.getElementById('modal-result').innerHTML = '';
+      document.getElementById('modal-send-btn').disabled = false;
+      document.getElementById('modal-form').style.display = 'block';
+      document.getElementById('modal-confirmation').style.display = 'none';
+      document.getElementById('send-modal').style.display = 'flex';
+    }
+
+    function closeSendModal() {
+      document.getElementById('send-modal').style.display = 'none';
+    }
+
+    function handleOverlayClick(e) {
+      if (e.target === document.getElementById('send-modal')) closeSendModal();
+    }
+
+    async function sendFunds() {
+      const sender = document.getElementById('modal-sender').value;
+      const receiver = document.getElementById('modal-receiver').value.trim();
+      const amount = document.getElementById('modal-amount').value.trim();
+      const currency = document.getElementById('modal-currency').value;
+      const resultEl = document.getElementById('modal-result');
+      const btn = document.getElementById('modal-send-btn');
+
+      resultEl.className = 'result';
+      resultEl.innerHTML = '';
+
+      if (!receiver || !amount) {
+        resultEl.className = 'result error';
+        resultEl.textContent = 'Receiver and amount are required.';
+        return;
+      }
+
+      btn.disabled = true;
+      try {
+        const res = await fetch('/v1/transactions', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ sender, receiver, amount: parseFloat(amount), currency }),
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          resultEl.className = 'result error';
+          resultEl.textContent = data.error || 'Request failed.';
+        } else {
+          document.getElementById('conf-sender').textContent = sender;
+          document.getElementById('conf-receiver').textContent = receiver;
+          document.getElementById('conf-amount').textContent = amount + ' ' + currency.toUpperCase();
+          document.getElementById('conf-hash').textContent = data.transactionHash ?? '—';
+          document.getElementById('modal-form').style.display = 'none';
+          document.getElementById('modal-confirmation').style.display = 'block';
+          loadWallets();
+        }
+      } catch (e) {
+        resultEl.className = 'result error';
+        resultEl.textContent = 'Network error: ' + e.message;
+      } finally {
+        btn.disabled = false;
+      }
     }
 
     function esc(str) {

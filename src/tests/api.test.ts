@@ -36,11 +36,10 @@ describe("POST /v1/wallets", () => {
   it("returns 201 and the wallet on creation", async () => {
     const res = await request(app)
       .post("/v1/wallets")
-      .send({ email: "alice@example.com", name: "TestWallet" });
+      .send({ name: "TestWallet" });
 
     expect(res.status).toBe(201);
     expect(res.body).toEqual({
-      email: "alice@example.com",
       name: "TestWallet",
       address: MOCK_ADDRESS,
     });
@@ -51,38 +50,27 @@ describe("POST /v1/wallets", () => {
   it("returns 200 and the same wallet on a duplicate request", async () => {
     await request(app)
       .post("/v1/wallets")
-      .send({ email: "alice@example.com", name: "TestWallet" });
+      .send({ name: "TestWallet" });
 
     const res = await request(app)
       .post("/v1/wallets")
-      .send({ email: "alice@example.com", name: "TestWallet" });
+      .send({ name: "TestWallet" });
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
-      email: "alice@example.com",
       name: "TestWallet",
       address: MOCK_ADDRESS,
     });
     expect(spy).toHaveBeenCalledOnce(); // CDP called only once; second hit DB
   });
 
-  it("returns 400 when email is missing", async () => {
-    const res = await request(app)
-      .post("/v1/wallets")
-      .send({ name: "TestWallet" });
-
-    expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: "email and name are required" });
-    expect(spy).not.toHaveBeenCalled();
-  });
-
   it("returns 400 when name is missing", async () => {
     const res = await request(app)
       .post("/v1/wallets")
-      .send({ email: "alice@example.com" });
+      .send({});
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: "email and name are required" });
+    expect(res.body).toEqual({ error: "name is required" });
     expect(spy).not.toHaveBeenCalled();
   });
 
@@ -90,34 +78,46 @@ describe("POST /v1/wallets", () => {
     const res = await request(app).post("/v1/wallets").send({});
 
     expect(res.status).toBe(400);
-    expect(res.body).toEqual({ error: "email and name are required" });
+    expect(res.body).toEqual({ error: "name is required" });
+  });
+
+  it("returns 400 with a friendly message when CDP rejects the name format", async () => {
+    const { cdp } = makeMockCdp();
+    (cdp.evm.getOrCreateAccount as ReturnType<typeof vi.fn>).mockRejectedValue(
+      new Error("request body has an error: doesn't match schema: must be a valid name with alphanumeric characters and hyphens")
+    );
+    const badApp = buildApp(cdp);
+
+    const res = await request(badApp).post("/v1/wallets").send({ name: "Invalid Name!" });
+
+    expect(res.status).toBe(400);
+    expect(res.body.error).toMatch(/2–36 characters/);
   });
 });
 
-describe("GET /v1/wallets/:email", () => {
+describe("GET /v1/wallets/:name", () => {
   let app: ReturnType<typeof buildApp>;
 
   beforeEach(() => {
     app = buildApp(makeMockCdp().cdp);
   });
 
-  it("returns 200 and the wallet for an existing email", async () => {
+  it("returns 200 and the wallet for an existing name", async () => {
     await request(app)
       .post("/v1/wallets")
-      .send({ email: "alice@example.com", name: "TestWallet" });
+      .send({ name: "TestWallet" });
 
-    const res = await request(app).get("/v1/wallets/alice@example.com");
+    const res = await request(app).get("/v1/wallets/TestWallet");
 
     expect(res.status).toBe(200);
     expect(res.body).toEqual({
-      email: "alice@example.com",
       name: "TestWallet",
       address: MOCK_ADDRESS,
     });
   });
 
-  it("returns 404 for an unknown email", async () => {
-    const res = await request(app).get("/v1/wallets/unknown@example.com");
+  it("returns 404 for an unknown name", async () => {
+    const res = await request(app).get("/v1/wallets/UnknownWallet");
 
     expect(res.status).toBe(404);
     expect(res.body).toEqual({ error: "Wallet not found" });
